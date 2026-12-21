@@ -101,7 +101,11 @@
 
                     // Try to read as text first
                     const contentType = url.headers.get('Content-Type') || '';
-                    if (contentType.includes('application/json') || contentType.includes('text/')) {
+                    // A compressed body (e.g. Content-Encoding: gzip with Content-Type: application/json)
+                    // is binary: reading it as text would corrupt it
+                    const contentEncoding = (url.headers.get('Content-Encoding') || '').toLowerCase();
+                    const isEncoded = contentEncoding !== '' && contentEncoding !== 'identity';
+                    if (!isEncoded && (contentType.includes('application/json') || contentType.includes('text/'))) {
                         bodyData = await clonedRequest.text();
                     } else {
                         // Binary data - convert to base64
