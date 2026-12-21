@@ -58,6 +58,9 @@ struct WebView: UIViewRepresentable {
         // Enable developer extras for debugging
         configuration.preferences.setValue(true, forKey: "developerExtrasEnabled")
         
+        // PRIVATE API: MediaSource is off by default on iPhone (on for iPad)
+        configuration.preferences.setValue(true, forKey: "mediaSourceEnabled")
+        
         // Enable cookies for all domains including iframes and local IPs
         // This is crucial for local development with IP addresses like 192.168.0.33
         HTTPCookieStorage.shared.cookieAcceptPolicy = .always
