@@ -190,6 +190,14 @@ class AudioManager {
             guard let self,
                   let raw = n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
                   let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else { return }
+            // The output device is gone: the music must stay paused. WebKit only pauses the media element, and now that
+            // the page's JavaScript stays alive the platform player can restart it by itself, so pause the player too
+            if reason == .oldDeviceUnavailable {
+                self.webView?.callAsyncJavaScript(
+                    "return window.listeners && window.listeners.routeLost ? await window.listeners.routeLost() : 'listeners.routeLost missing'",
+                    arguments: [:], in: nil, in: .page
+                ) { _ in }
+            }
             if reason == .oldDeviceUnavailable || reason == .newDeviceAvailable {
                 self.retryCount = 0
                 self.scheduleRestart(reason: "route change \(reason.rawValue)", delay: 0.3)
