@@ -428,7 +428,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = AyMusic/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = AyMusic;
+				INFOPLIST_KEY_CFBundleDisplayName = "AyMusic Dev";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "We need to access to your media library if you want to add songs to your playlists";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Dev only";
@@ -443,7 +443,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.3.8;
-				PRODUCT_BUNDLE_IDENTIFIER = Shiyukine.AyMusic;
+				PRODUCT_BUNDLE_IDENTIFIER = Shiyukine.AyMusic.debug;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
