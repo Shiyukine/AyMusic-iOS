@@ -15,13 +15,20 @@ git submodule update --init --recursive
 2. Open `AyMusic.xcodeproj` in Xcode
 
 ## How to use the app (development mode)
-1. Compile and run the app on your iOS device or simulator
+1. Run the app from Xcode on your iOS device or simulator. The Run action uses the `Debug` configuration, which always connects to the development server
 2. Trust the developer certificate on your iOS device if you are running the app on a real device
-3. Go to your iOS device's Settings > Apps > AyMusic and enable dev mode
 
 ## How to use the app (production mode)
-1. Compile and run the app on your iOS device or simulator
-2. Trust the developer certificate on your iOS device if you are running the app on a real device
+The `Release` configuration always connects to the production server. The IPA is built with it.
+
+To run it from Xcode, set `Product > Scheme > Edit Scheme > Run > Build Configuration` to `Release`.
+
+## How to install the app with AltStore or SideStore
+Add this source in AltStore or SideStore, then install AyMusic from it:
+```
+https://github.com/Shiyukine/AyMusic-iOS/releases/latest/download/altstore.json
+```
+You can also download `AyMusic.ipa` from the [latest release](https://github.com/Shiyukine/AyMusic-iOS/releases/latest). It is not signed: AltStore or SideStore signs it with your own Apple ID.
 
 ## Repos used
 - [AyMusic's WebAssets](https://github.com/Shiyukine/AyMusic-WebAssets)

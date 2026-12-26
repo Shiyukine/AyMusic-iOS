@@ -449,17 +449,12 @@ struct WebView: UIViewRepresentable {
             let versionName = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1"
             let versionCode = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
             
-            // Check if this is a debug or release build
+            // Debug (Run from Xcode) = development server, Release (Archive / IPA workflow) = production server
             #if DEBUG
-            var isPackaged = "false"
+            let isPackaged = "false"
             #else
-            var isPackaged = "true"
+            let isPackaged = "true"
             #endif
-
-            let isDevMode = UserDefaults.standard.bool(forKey: "dev_mode_enabled")
-            if !isDevMode {
-                isPackaged = "true"
-            }
             
             let script = """
             var intev = setInterval(async () => {
