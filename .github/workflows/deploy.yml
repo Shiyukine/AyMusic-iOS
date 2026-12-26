@@ -1,5 +1,6 @@
 # Uploads the update manifest of a published release to the update server.
 # Also runs by hand: Actions tab > deploy > Run workflow, and pick a release tag.
+# Pre-releases (test tags like v0.3.8-test.1) are skipped, unless you run it by hand.
 # Only the manifest goes to the server: AltStore / SideStore downloads the IPA from the GitHub release.
 #
 # Secrets of the "production" environment:
@@ -25,6 +26,7 @@ concurrency: deploy
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     environment: production
     env:

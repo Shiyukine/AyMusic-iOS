@@ -30,14 +30,18 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
 
+      # For the version 0.3.8: v0.3.8, or v0.3.8-<anything> for a test (v0.3.8-test.1)
       - name: Check that the tag matches the app version
         if: github.event_name == 'push'
         run: |
           version=$(plutil -extract CFBundleShortVersionString raw build/Build/Products/Release-iphoneos/AyMusic.app/Info.plist)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::The tag is $GITHUB_REF_NAME but the app version is $version. Change the version in Xcode or use the tag v$version."
-            exit 1
-          fi
+          case "$GITHUB_REF_NAME" in
+            "v$version" | "v$version-"?*) ;;
+            *)
+              echo "::error::The tag is $GITHUB_REF_NAME but the app version is $version. Change the version in Xcode or use the tag v$version (or v$version-test.1 for a test)."
+              exit 1
+              ;;
+          esac
 
       - name: Create the IPA
         run: |
@@ -50,7 +54,8 @@ jobs:
           name: AyMusic-ipa
           path: AyMusic.ipa
 
-      # Draft: publishing it by hand makes it available in AltStore / SideStore and starts deploy.yml
+      # Draft: publishing it by hand makes it available in AltStore / SideStore and starts deploy.yml.
+      # A test tag makes a pre-release: it is never the latest release, so the stores don't offer it and deploy.yml skips it.
       - name: Create the draft release
         if: github.event_name == 'push'
         env:
@@ -62,4 +67,5 @@ jobs:
             "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/AyMusic.ipa" \
             "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/AyMusic/Assets.xcassets/AppIcon2.appiconset/AyMusicIconv31024.png" \
             altstore.json
-          gh release create "$GITHUB_REF_NAME" AyMusic.ipa altstore.json --verify-tag --generate-notes --draft
+          gh release create "$GITHUB_REF_NAME" AyMusic.ipa altstore.json --verify-tag --generate-notes --draft \
+            --prerelease=${{ contains(github.ref_name, '-') }}
