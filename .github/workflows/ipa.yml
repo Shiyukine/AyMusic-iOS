@@ -50,7 +50,8 @@ jobs:
           name: AyMusic-ipa
           path: AyMusic.ipa
 
-      - name: Create the release
+      # Draft: publishing it by hand makes it available in AltStore / SideStore and starts deploy.yml
+      - name: Create the draft release
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,4 +62,4 @@ jobs:
             "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/AyMusic.ipa" \
             "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/AyMusic/Assets.xcassets/AppIcon2.appiconset/AyMusicIconv31024.png" \
             altstore.json
-          gh release create "$GITHUB_REF_NAME" AyMusic.ipa altstore.json --verify-tag --generate-notes
+          gh release create "$GITHUB_REF_NAME" AyMusic.ipa altstore.json --verify-tag --generate-notes --draft

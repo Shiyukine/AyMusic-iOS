@@ -1,0 +1,57 @@
+# Uploads the update manifest of a published release to the update server.
+# Also runs by hand: Actions tab > deploy > Run workflow, and pick a release tag.
+# Only the manifest goes to the server: AltStore / SideStore downloads the IPA from the GitHub release.
+#
+# Secrets of the "production" environment:
+#   DEPLOY_SSH_KEY        key of the "deploy" user for aketsuky.com (update_*.json)
+#   DEPLOY_HOST           server address
+#   DEPLOY_KNOWN_HOSTS    output of: ssh-keyscan -t ed25519 <host>
+# Repository variable, only if SSH is not on port 22:
+#   DEPLOY_PORT
+#
+# The server limits the key to the site's dl/ folder, so REMOTE_DIR is relative to it.
+name: deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two uploads at the same time
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      REMOTE_DIR: AyMusic
+    steps:
+      - name: Check that this runs on a tag
+        run: |
+          [ "$GITHUB_REF_TYPE" = tag ] || { echo "Pick a release tag in 'Use workflow from'"; exit 1; }
+      # versionCode is the build number of the app: the app asks for an update when it is higher than its own.
+      # It comes from altstore.json, so the app never asks for a version that the stores don't have.
+      - name: Create the manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern altstore.json
+          jq --indent 4 '{versionCode: (.apps[0].versions[0].buildVersion | tonumber)}' altstore.json > update_ios.json
+          cat update_ios.json
+      - name: Upload
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/json_key
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/json_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh="ssh -p $DEPLOY_PORT -o IdentitiesOnly=yes -o BatchMode=yes"
+          rsync -rtpc --delay-updates -e "$ssh -i $HOME/.ssh/json_key" update_ios.json "deploy@$DEPLOY_HOST:$REMOTE_DIR/"

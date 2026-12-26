@@ -91,6 +91,7 @@ window.boundobject = {
         });
     },
     changeServURL: (newURL) => {
+        window.boundobject.__manager.serverUrl = newURL;
         window.boundobject.__manager.callNative('changeServerURL', {
             url: newURL
         });
@@ -240,10 +241,23 @@ window.boundobject = {
         window.boundobject.__manager.callNative('restartApp', {});
     },
     onUpdateStateChange: (callback) => {
-        console.error("onUpdateStateChange is not implemented yet");
+        window.boundobject.__manager.updateCallback = callback;
     },
-    searchUpdates: () => {
-        console.error("searchUpdates is not implemented yet");
+    // AltStore / SideStore installs the updates: here we only tell the web app if one is required
+    searchUpdates: async () => {
+        let state;
+        try {
+            // The query makes each URL unique, because the service worker keeps every response it has cached
+            const url = window.boundobject.__manager.serverUrl + 'dl/AyMusic/update_ios.json?t=' + Date.now();
+            const manifest = await (await fetch(url, { cache: 'no-store' })).json();
+            if (!Number.isInteger(manifest.versionCode)) throw new Error('No versionCode in update_ios.json');
+            state = { step: manifest.versionCode > window.app.versionId ? 5 : -1, cur: 1, max: 1 };
+        }
+        catch (e) {
+            console.error('Cannot search for updates: ' + e);
+            state = { step: -2, cur: 0, max: 1, error: 'The update server is offline. Please wait.' };
+        }
+        window.boundobject.__manager.updateCallback(state);
     },
     getIframeStatus: (url) => {
         return new Promise((resolve) => {
