@@ -449,11 +449,15 @@ struct WebView: UIViewRepresentable {
             let versionName = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1"
             let versionCode = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
             
-            // Debug (Run from Xcode) = development server, Release (Archive / IPA workflow) = production server
+            // Debug = the variables of debug.env are sent to the web app (CUSTOM_SERV_URL changes the server)
+            // Release (Archive / IPA workflow) = custom env is not allowed, always the production server
             #if DEBUG
             let isPackaged = "false"
+            let envData = try? JSONEncoder().encode(DebugEnv.all)
+            let jsonEnv = envData.map { String(decoding: $0, as: UTF8.self) } ?? "{}"
             #else
             let isPackaged = "true"
+            let jsonEnv = "{}"
             #endif
             
             let script = """
@@ -461,7 +465,7 @@ struct WebView: UIViewRepresentable {
                 if(!loaded) {
                     console.log('Attempt registerClient')
                     if(typeof app != 'undefined' && app) {
-                        if(await app.registerClient('iOS', 'v\(versionName)', \(versionCode), window.boundobject, \(isPackaged))) clearInterval(intev)
+                        if(await app.registerClient('iOS', 'v\(versionName)', \(versionCode), window.boundobject, \(isPackaged), \(jsonEnv))) clearInterval(intev)
                     }
                 }
                 else {

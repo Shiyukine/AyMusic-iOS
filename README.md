@@ -15,8 +15,13 @@ git submodule update --init --recursive
 2. Open `AyMusic.xcodeproj` in Xcode
 
 ## How to use the app (development mode)
-1. Run the app from Xcode on your iOS device or simulator. The Run action uses the `Debug` configuration, which always connects to the development server
+1. Run the app from Xcode on your iOS device or simulator. The Run action uses the `Debug` configuration, which connects to the production server unless you set `CUSTOM_SERV_URL`
 2. Trust the developer certificate on your iOS device if you are running the app on a real device
+
+To use another server, create the file `AyMusic/debug.env`, then build the app again:
+```
+CUSTOM_SERV_URL=https://.../
+```
 
 ## How to use the app (production mode)
 The `Release` configuration always connects to the production server. The IPA is built with it.

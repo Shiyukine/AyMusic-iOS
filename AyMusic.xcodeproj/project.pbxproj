@@ -466,6 +466,7 @@
 					"docs/*",
 					"node_modules/*",
 					.gitignore,
+					"*.env",
 					readme.md,
 					"package*.json",
 				);

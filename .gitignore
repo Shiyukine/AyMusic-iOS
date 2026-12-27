@@ -1,3 +1,6 @@
 **/.DS_Store
 .DS_Store
 *.xcuserstate
+
+# Local environment variables (see README.md)
+*.env
